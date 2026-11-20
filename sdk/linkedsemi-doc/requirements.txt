@@ -1,0 +1,6 @@
+sphinx
+sphinx_rtd_theme
+breathe
+myst_parser
+sphinxcontrib-mermaid
+urllib3==1.26.15

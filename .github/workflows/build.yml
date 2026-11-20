@@ -1,0 +1,51 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Arm GCC
+        run: |
+          $toolchain = Join-Path $env:GITHUB_WORKSPACE 'toolchain'
+          New-Item -ItemType Directory -Path $toolchain -Force | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP 'gcc-arm-none-eabi.zip'
+          Invoke-WebRequest -Uri 'https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-win32.zip?revision=ffcaa06c-940d-4319-8d7e-d3070092d392&hash=474B77905A06C0E3653EDF5DA1C12FE8A19E8D19' -OutFile $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath $toolchain
+          & "$toolchain\gcc-arm-none-eabi-10-2020-q4-major\bin\arm-none-eabi-gcc.exe" --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+      - name: Build and test firmware
+        run: .\build_ota.ps1
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: suto-40c
+          if-no-files-found: error
+          path: |
+            build/le501x/suto_40c_flash_512k.bin
+            build/le501x/suto_40c_flash_512k.hex
+            build/le501x/suto_40c.ota.bin
+            build/le501x/suto_40c.ota.zip
+            build/le501x/suto_recovery.bin

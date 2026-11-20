@@ -1,0 +1,5 @@
+scons>=4.8,<5
+ecdsa>=0.19,<0.20
+intelhex>=2.3,<3
+cryptography>=50,<51
+bleak>=3.1,<4

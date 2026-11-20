@@ -1,0 +1,6 @@
+MEMORY
+{
+  RAM (rwx) : ORIGIN = 0x0000, LENGTH = 0xc000
+  FLASH (rx) : ORIGIN = 0x1806C000, LENGTH = 0xff00
+}
+INCLUDE common.ld

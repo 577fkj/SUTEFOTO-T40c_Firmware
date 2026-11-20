@@ -1,0 +1,2 @@
+sdk_port/**/*.c text eol=lf
+sdk_port/rtos/freertos/*.c text eol=crlf
